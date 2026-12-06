@@ -1,47 +1,53 @@
 const scenarioData = {
   injury: {
-    tier: "TIER 1 // CRITICAL",
-    title: "Injury & Medical Exposure Protocol",
+    tier: "PRIORITY 01 // CRITICAL MEDICAL",
+    accent: "var(--red)",
+    title: "Injury & Cold Exposure Safety Steps",
     steps: [
-      "Move the individual out of direct wind and isolate them from snow/ice contact using a barrier.",
-      "Remove wet outer layers *only* if dry shelter is available to prevent flash freezing.",
-      "Apply direct pressure to any bleeding; wrap exposed skin loosely to prevent further heat loss.",
-      "Keep the person awake and talking. Do not give alcohol or caffeine."
+      "Call your local emergency number for a serious injury, severe cold exposure, or an unresponsive person.",
+      "Get the person out of wind and off frozen ground; insulate them with dry layers or a barrier.",
+      "If it is safe to do so, move wet clothing aside and cover the person with dry insulation. Handle them gently.",
+      "For bleeding, apply firm direct pressure. Do not rub frostbitten skin or use direct high heat; follow dispatcher instructions."
     ],
     queue: [
-      { name: "EMS / Medical Dispatch", status: "Pinged & Dispatched" },
-      { name: "Local Search & Rescue Backup", status: "Queued (Waiting 30s)" },
-      { name: "Community Emergency Node", status: "Standby" }
+      { code: "NODE-A", name: "Emergency Medical Services", role: "Contact directly by local emergency number" },
+      { code: "NODE-B", name: "Search & Rescue", role: "Use official local emergency channels" },
+      { code: "NODE-C", name: "Trusted Nearby Contact", role: "Ask for help only when safe" }
     ]
   },
   stranded: {
-    tier: "TIER 2 // URGENT",
-    title: "Stranded Vehicle / Outage Protocol",
+    tier: "PRIORITY 02 // URGENT SHELTER",
+    accent: "var(--amber)",
+    title: "Stranded Vehicle / Outage Safety Steps",
     steps: [
-      "Stay inside your vehicle or shelter. Do not wander into open whiteout conditions.",
-      "Clear snow away from the tailpipe every hour if running the engine to prevent carbon monoxide poisoning.",
-      "Run the heater for 10 minutes every hour to conserve fuel.",
-      "Tie a brightly colored cloth or emergency marker to your antenna or door handle."
+      "If you are in immediate danger, call your local emergency number. Stay with your vehicle if it is safer than walking in a whiteout.",
+      "Keep the exhaust outlet clear of snow. Never run an engine in an enclosed space; carbon monoxide can be fatal.",
+      "If you must run the engine for warmth, do so only outdoors, check the exhaust outlet frequently, and follow vehicle and local safety guidance. A cracked window is not a guarantee of CO safety.",
+      "Make your vehicle visible with hazard lights or a bright marker when safe, and conserve phone battery while keeping a way to call for help."
     ],
     queue: [
-      { name: "Municipal Snow & Road Crew", status: "GPS Logged & Dispatched" },
-      { name: "Local Sheriff / Non-Emergency", status: "Queued (Waiting 30s)" },
-      { name: "Emergency Warming Shelter", status: "Standby" }
+      { code: "NODE-A", name: "Emergency Services", role: "Contact directly for urgent help" },
+      { code: "NODE-B", name: "Road Assistance", role: "Use an official local service" },
+      { code: "NODE-C", name: "Warming Shelter", role: "Confirm availability through local channels" }
     ]
   },
   contact: {
-    tier: "TIER 1.5 // BEACON",
-    title: "Loss of Contact Imminent Protocol",
+    tier: "PRIORITY 1.5 // BEACON",
+    accent: "var(--glacier)",
+    title: "Loss of Contact Preparedness Steps",
     steps: [
-      "Your final GPS coordinates and battery percentage have been securely broadcasted.",
-      "Put your phone on extreme battery saver mode or power it down to preserve last-known ping history.",
-      "Stay exactly where you are—moving makes you harder to track.",
-      "Prepare a whistle, flashlight, or reflective surface for when rescuers approach."
+      "If possible, send your location and situation directly to emergency services or a trusted contact before signal is lost.",
+      "Enable battery saver, dim the screen, and close unneeded apps. Keep enough battery to call or message for help.",
+      "If it is safe, stay in a known location and tell your contact before moving; do not assume anyone is tracking your device.",
+      "Use a whistle, flashlight, or reflective material to signal if rescuers are nearby."
     ],
     queue: [
-      { name: "All-Channel Beacon Blast", status: "Broadcast Complete" },
-      { name: "Primary Emergency Contacts", status: "SMS Sent with Last Known Pin" },
-      { name: "Local Dispatch Dead-Man Switch", status: "Armed" }
+      { code: "NODE-A", name: "Emergency Services", role: "Call or text through an available official channel" },
+      { code: "NODE-B", name: "Trusted Emergency Contact", role: "Share your location directly if possible" },
+      { code: "NODE-C", name: "Local Rescue Information", role: "Follow official local instructions" }
     ]
   }
 };
+
+// Browser global used by app.js and the dashboard helpers.
+window.SnowAegisScenarioData = scenarioData;

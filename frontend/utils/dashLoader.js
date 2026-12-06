@@ -1,30 +1,26 @@
-const { scenarioData } = require("../data/scenarioData");
+(() => {
+  function loadDashboard(key, userState) {
+    const data = window.SnowAegisScenarioData?.[key];
+    const app = window.SnowAegis;
+    if (!data || !app) return;
 
-const loadDashboard = (key) => {
-  const data = scenarioData[key];
-  if (!data) return;
+    const banner = document.getElementById("active-banner");
+    banner.style.borderLeftColor = data.accent;
 
-  // Populate header and tier badge
-  document.getElementById("tier-badge").textContent = data.tier;
-  document.getElementById("scenario-title").textContent = data.title;
+    const tierBadge = document.getElementById("tier-badge");
+    tierBadge.textContent = data.tier;
+    tierBadge.style.color = data.accent;
+    document.getElementById("scenario-title").textContent = data.title;
 
-  // Populate step-by-step checklist
-  const stepsList = document.getElementById("steps-list");
-  stepsList.innerHTML = data.steps.map(step => `<li>${step}</li>`).join("");
+    app.renderSteps(data.steps);
+    app.updateProtocolMeta();
+    app.updateDispatchPacket();
+    app.startSequentialRelay(data.queue);
 
-  // Populate sequential responder queue
-  const queueTracker = document.getElementById("queue-tracker");
-  queueTracker.innerHTML = data.queue.map((q, index) => `
-    <div class="queue-item ${index === 0 ? 'active' : ''}">
-      <span>${q.name}</span>
-      <span style="font-size: 0.8rem; font-weight: 700;">${q.status}</span>
-    </div>
-  `).join("");
+    document.getElementById("triage-view").classList.add("hidden");
+    document.getElementById("dashboard-view").classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
-  // Smooth view switch: hide Triage, show Dashboard
-  document.getElementById("triage-view").classList.add("hidden");
-  document.getElementById("dashboard-view").classList.remove("hidden");
-  window.scrollTo(0, 0);
-}
-
-module.exports = loadDashboard;
+  window.SnowAegisDashboard = { loadDashboard };
+})();

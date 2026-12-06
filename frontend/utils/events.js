@@ -1,39 +1,38 @@
-const { loadDashboard } = require("./dashLoader.js");
-
-const enableState = (userState) => {
-    document.querySelectorAll(".triage-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-            // Extract the scenario key from data-scenario attribute
-            const scenarioKey = btn.dataset.scenario;
-            userState.scenario = scenarioKey;
-            
-            // Load the matching dashboard content
-            loadDashboard(scenarioKey);
-        });
+(() => {
+  function enableEvents(userState) {
+    document.querySelectorAll(".triage-card").forEach((button) => {
+      button.addEventListener("click", () => {
+        userState.scenario = button.dataset.scenario;
+        window.SnowAegisDashboard.loadDashboard(userState.scenario, userState);
+      });
     });
 
     document.getElementById("reset-btn").addEventListener("click", () => {
-        document.getElementById("dashboard-view").classList.add("hidden");
-        document.getElementById("triage-view").classList.remove("hidden");
-        userState.scenario = null;
+      window.SnowAegis.reset();
     });
 
-    // 6. AI Refinement Placeholder Button
+    document.getElementById("oled-btn").addEventListener("click", (event) => {
+      const button = event.currentTarget;
+      const enabled = document.body.classList.toggle("oled-mode");
+      button.classList.toggle("active", enabled);
+      button.setAttribute("aria-pressed", String(enabled));
+    });
+
+    document.getElementById("demo-speed-btn").addEventListener("click", (event) => {
+      const button = event.currentTarget;
+      userState.fastDemo = !userState.fastDemo;
+      button.textContent = userState.fastDemo ? "⚡ RELAY: 10X" : "⚡ RELAY: 1X";
+      button.classList.toggle("active", userState.fastDemo);
+      button.setAttribute("aria-pressed", String(userState.fastDemo));
+      if (userState.scenario) {
+        window.SnowAegis.startSequentialRelay(window.SnowAegisScenarioData[userState.scenario].queue);
+      }
+    });
+
     document.getElementById("ai-submit-btn").addEventListener("click", () => {
-        const inputVal = document.getElementById("ai-input").value.trim();
-        const statusEl = document.getElementById("ai-response-status");
-        
-        if (!inputVal) {
-            statusEl.textContent = "Please enter some specific details first.";
-            return;
-        }
-        
-        statusEl.textContent = "Analyzing context with AI model...";
-        setTimeout(() => {
-            statusEl.textContent = "✓ Protocols updated with custom context!";
-            // Next: We will plug in your Groq / OpenRouter API fetch call here!
-        }, 800);
+      window.SnowAegis.updateFieldContext();
     });
-}
+  }
 
-module.exports = enableState;
+  window.SnowAegisEvents = { enableEvents };
+})();
