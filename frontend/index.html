@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Winter Emergency Triage</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top Telemetry Bar -->
+  <header class="status-bar">
+    <div class="brand">❄️ FROSTLINE // TRIAGE</div>
+    <div class="telemetry">
+      <span id="gps-status" class="pill">📍 GPS: Locating...</span>
+      <span id="bat-status" class="pill">🔋 Battery: --%</span>
+    </div>
+  </header>
+
+  <!-- VIEW 1: Instant 3-Button Triage -->
+  <main id="triage-view" class="triage-container">
+    <div class="prompt-header">
+      <h1>What is your immediate situation?</h1>
+      <p>Select one to load survival steps and start background responder alerts.</p>
+    </div>
+
+    <div class="choice-grid">
+      <button class="triage-btn btn-injury" data-scenario="injury">
+        <span class="btn-tag">TIER 1 // CRITICAL</span>
+        <h2>Injury / Medical</h2>
+        <p>Frostbite, hypothermia, trauma, or someone unresponsive.</p>
+      </button>
+
+      <button class="triage-btn btn-stranded" data-scenario="stranded">
+        <span class="btn-tag">TIER 2 // URGENT</span>
+        <h2>Stranded</h2>
+        <p>Stuck in a vehicle, snowed in, or lost heat/power.</p>
+      </button>
+
+      <button class="triage-btn btn-contact" data-scenario="contact">
+        <span class="btn-tag">TIER 1.5 // BEACON</span>
+        <h2>Loss of Contact Imminent</h2>
+        <p>Phone battery critical or cell signal about to drop.</p>
+      </button>
+    </div>
+  </main>
+
+  <!-- VIEW 2: Active Dashboard (We'll build this next!) -->
+  <section id="dashboard-view" class="hidden"></section>
+
+  <script src="app.js"></script>
+</body>
+</html>
