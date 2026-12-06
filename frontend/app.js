@@ -209,4 +209,14 @@ if (typeof navigator.getBattery === "function") {
   });
 }
 
+// Toggle Dark Mode
+const toggleButton = document.getElementById('theme-toggle');
+toggleButton.addEventListener('click', () => {
+  document.body.classList.toggle('dark-mode');
+  
+  // Optional: Save preference to localStorage
+  const isDark = document.body.classList.contains('dark-mode');
+  localStorage.setItem('theme', isDark ? 'dark' : 'light');
+});
+
 window.SnowAegisEvents.enableEvents(userState);
