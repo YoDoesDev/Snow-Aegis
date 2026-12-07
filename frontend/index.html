@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="Snow Aegis winter emergency preparedness and triage demo." />
+  <title>Snow Aegis | Emergency Response System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="hud-header">
+    <a class="brand-group" href="#triage-view" aria-label="Snow Aegis home">
+      <span class="aegis-emblem" aria-hidden="true">❄</span>
+      <span class="brand-title">Snow Aegis</span>
+      <span class="brand-code mono">v1.0 Demo</span>
+    </a>
+    <label class="switch-container">
+      <input type="checkbox" id="mode-switch">
+      <span class="slider"></span>
+    </label>
+    <div class="telemetry-strip mono" aria-label="Device status">
+      <div class="hud-chip"><span id="gps-dot" class="beacon-dot" aria-hidden="true"></span><span id="gps-status" role="status">Location: Offline</span></div>
+      <div id="bat-status" class="hud-chip">Power: Active</div>
+      <button id="demo-speed-btn" class="hud-btn mono" type="button" aria-pressed="false">Speed: 1x</button>
+      <button id="oled-btn" class="hud-btn mono" type="button" aria-pressed="false">Theme</button>
+    </div>
+  </header>
+
+  <main id="triage-view" class="triage-stage">
+    <div class="stage-header reticle-box">
+      <div class="stage-kicker mono">Winter Emergency Triage</div>
+      <h1>Select your immediate situation</h1>
+      <p>Review safety protocols and view a simulated responder relay sequence. This is a demonstration interface and does not transmit live data.</p>
+    </div>
+    <div class="triage-grid">
+      <button class="triage-card card-injury" type="button" data-scenario="injury">
+        <span class="card-meta-row mono"><span class="tier-label">Priority 01</span><span>Medical</span></span>
+        <span class="card-copy"><span class="card-title">Injury &amp; Exposure</span><span class="card-description">Hypothermia, frostbite, physical trauma, or unresponsive individuals exposed to cold.</span></span>
+        <span class="card-footer-action mono">View Protocol →</span>
+      </button>
+      <button class="triage-card card-stranded" type="button" data-scenario="stranded">
+        <span class="card-meta-row mono"><span class="tier-label">Priority 02</span><span>Shelter</span></span>
+        <span class="card-copy"><span class="card-title">Stranded Vehicle</span><span class="card-description">Immobilized in snow, severe whiteout conditions, or total loss of heating and power.</span></span>
+        <span class="card-footer-action mono">View Protocol →</span>
+      </button>
+      <button class="triage-card card-contact" type="button" data-scenario="contact">
+        <span class="card-meta-row mono"><span class="tier-label">Priority 1.5</span><span>Signal</span></span>
+        <span class="card-copy"><span class="card-title">Failing Connection</span><span class="card-description">Battery or cellular signal dropping rapidly. Secure your last known position.</span></span>
+        <span class="card-footer-action mono">View Protocol →</span>
+      </button>
+    </div>
+    <p class="safety-notice"><strong>In immediate danger?</strong> Contact local emergency services directly. This tool is for simulation and reference only.</p>
+  </main>
+
+  <section id="dashboard-view" class="dashboard-grid hidden" aria-label="Emergency dashboard" aria-live="polite">
+    <div class="col-stack">
+      <div id="active-banner" class="module-box reticle-box active-banner">
+        <div class="banner-meta"><span id="tier-badge" class="mono tier-badge"></span><span class="demo-indicator mono">Simulation Mode</span></div>
+        <h2 id="scenario-title"></h2>
+        <div class="telemetry-readout mono" id="protocol-meta"></div>
+      </div>
+      <div class="module-box reticle-box">
+        <div class="module-head mono"><span>Safety Checklist</span><span id="step-counter">0/0 Complete</span></div>
+        <ul id="steps-list" class="directive-list"></ul>
+      </div>
+      <div class="module-box reticle-box">
+        <div class="module-head mono"><span>Responder Relay Simulation</span><span id="relay-status-label">Standby</span></div>
+        <p class="module-note">Interactive preview of a cascading emergency mesh network.</p>
+        <div id="queue-tracker" class="relay-list" aria-live="polite"></div>
+      </div>
+    </div>
+    <aside class="col-stack">
+      <div class="module-box reticle-box">
+        <div class="module-head mono"><span>Field Conditions Note</span></div>
+        <p class="ai-helper-text">Add local context (e.g., passenger count, fuel level). This stays locally in your browser session and updates your packet payload.</p>
+        <label class="visually-hidden" for="ai-input">Field conditions</label>
+        <textarea id="ai-input" rows="4" maxlength="500" placeholder="Enter condition notes..."></textarea>
+        <button id="ai-submit-btn" class="tactical-submit" type="button">Update Payload</button>
+        <div id="ai-response-status" class="mono response-status" role="status" aria-live="polite"></div>
+        <div class="packet-terminal mono"><div class="terminal-label">Session Packet:</div><div id="packet-content">Standby...</div></div>
+      </div>
+      <button id="reset-btn" class="abort-btn mono" type="button">← Back to Triage</button>
+      <p class="safety-notice compact"><strong>Note:</strong> Location and power telemetry are standard browser estimates.</p>
+    </aside>
+  </section>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
