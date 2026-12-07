@@ -1,5 +1,6 @@
 import { scenarioData } from '../data/scenarioData.js';
 import { loadDashboard } from './dashLoader.js';
+import { appendChatMessage, handleAssistantResponse } from './chatHandlers.js';
 
 export function initApp(userState) {
   // 1. Live GPS Detection
@@ -106,6 +107,28 @@ export function initApp(userState) {
         renderSteps(currentSteps);
         if (statusEl) statusEl.textContent = "✓ DIRECTIVES & PAYLOAD UPDATED.";
       }, 600);
+    });
+  }
+
+  const chatInput = document.getElementById('ai-input');
+  const submitBtn = document.getElementById('ai-submit-btn');
+
+  const sendMessage = () => {
+    const userText = chatInput.value.trim();
+    if (!userText) return;
+
+    appendChatMessage(userText, 'user-msg');
+    chatInput.value = '';
+    handleAssistantResponse(userText);
+  };
+
+  if (submitBtn && chatInput) {
+    submitBtn.addEventListener('click', sendMessage);
+    chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        sendMessage();
+      }
     });
   }
 }
