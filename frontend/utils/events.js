@@ -1,6 +1,7 @@
 import { scenarioData } from '../data/scenarioData.js';
 import { loadDashboard } from './dashLoader.js';
 import { appendChatMessage, handleAssistantResponse } from './chatHandlers.js';
+import { renderProtocolSteps } from "./checklistHandlers.js";
 
 export function initApp(userState) {
   // 1. Live GPS Detection
@@ -59,7 +60,7 @@ export function initApp(userState) {
     btn.addEventListener("click", () => {
       userState.scenario = btn.dataset.scenario;
       loadDashboard(userState.scenario, userState);
-      renderSteps(scenarioData[userState.scenario].steps);
+      renderProtocolSteps(scenarioData[userState.scenario].steps);
       updateDispatchPacket(userState);
       startSequentialRelay(scenarioData[userState.scenario].queue, userState);
     });
@@ -104,7 +105,7 @@ export function initApp(userState) {
           `[FIELD OVERRIDE] Priority adjustment for "${inputVal}" — conserve core heat and maintain ventilation.`,
           ...scenarioData[userState.scenario].steps
         ];
-        renderSteps(currentSteps);
+        renderProtocolSteps(currentSteps);
         if (statusEl) statusEl.textContent = "✓ DIRECTIVES & PAYLOAD UPDATED.";
       }, 600);
     });
@@ -131,18 +132,6 @@ export function initApp(userState) {
       }
     });
   }
-}
-
-function renderSteps(stepsArray) {
-  const stepsList = document.getElementById("steps-list");
-  if (!stepsList) return;
-  stepsList.innerHTML = stepsArray.map(step => `
-    <li class="directive-item" onclick="window.toggleStep(this)">
-      <div class="check-square mono">✓</div>
-      <span>${step}</span>
-    </li>
-  `).join("");
-  updateStepCount();
 }
 
 window.toggleStep = function(el) {
