@@ -19,9 +19,9 @@ app.post('/api/triage', async (req, res) => {
     const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${process.env.OPENROUTER__KEY}`,
+        'Authorization': `Bearer ${process.env.OPENROUTER_KEY}`,
         'Content-Type': 'application/json',
-        'HTTP-Referer': 'https://snow-aegis.onrender.com', // Optional: identifies your app to OpenRouter
+        'HTTP-Referer': 'https://snow-aegis.onrender.com',
         'X-Title': 'Snow Aegis'
       },
       body: JSON.stringify({
@@ -40,11 +40,18 @@ Respond strictly in valid JSON with two keys:
       })
     });
 
-    const data = await response.json();
+    const rawText = await response.text();
+    
+    if (!response.ok) {
+      console.error('OpenRouter API Error Status:', response.status, rawText);
+      throw new Error(`OpenRouter error: ${response.status}`);
+    }
+
+    const data = JSON.parse(rawText);
     const content = data.choices?.[0]?.message?.content;
     
     if (!content) {
-      throw new Error('Invalid response structure from OpenRouter');
+      throw new Error('Empty content received from OpenRouter');
     }
 
     res.json(JSON.parse(content));
@@ -56,6 +63,5 @@ Respond strictly in valid JSON with two keys:
     });
   }
 });
-
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, '0.0.0.0', () => console.log(`Aegis server live on port ${PORT}`));
