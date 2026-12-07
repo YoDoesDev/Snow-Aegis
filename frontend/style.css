@@ -715,3 +715,55 @@ textarea:focus {
   clip: rect(0, 0, 0, 0);
   border: 0;
 }
+
+.chat-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-height: 240px;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.chat-msg {
+  padding: 0.75rem 0.95rem;
+  border-radius: 16px;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  max-width: 90%;
+}
+
+.ai-msg {
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: var(--text-main);
+  align-self: flex-start;
+}
+
+.user-msg {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: var(--text-main);
+  align-self: flex-end;
+}
+
+.chat-input-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.chat-input-row input {
+  flex: 1;
+  background: var(--glass-bg-deep);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  color: var(--text-main);
+  padding: 0.65rem 1rem;
+  font-family: inherit;
+  font-size: 0.85rem;
+}
+
+.chat-input-row input:focus {
+  outline: none;
+  border-color: var(--cyan);
+}

@@ -75,11 +75,23 @@
     </div>
     <aside class="col-stack">
       <div class="module-box reticle-box">
-        <div class="module-head mono"><span>Field Conditions Note</span></div>
-        <p class="ai-helper-text">Add local context (e.g., passenger count, fuel level). This stays locally in your browser session and updates your packet payload.</p>
-        <label class="visually-hidden" for="ai-input">Field conditions</label>
-        <textarea id="ai-input" rows="4" maxlength="500" placeholder="Enter condition notes..."></textarea>
-        <button id="ai-submit-btn" class="tactical-submit" type="button">Update Payload</button>
+        <div class="module-head mono"><span>Aegis Field Assistant</span><span class="demo-indicator mono">Active</span></div>
+        <p class="ai-helper-text">Describe your exact situation or ask for guidance. The assistant can provide tailored recommendations and update your checklist.</p>
+        
+        <!-- Chat Feed -->
+        <div id="ai-chat-feed" class="chat-feed" aria-live="polite">
+          <div class="chat-msg ai-msg">
+            Systems online. Describe conditions or passenger status to begin guidance.
+          </div>
+        </div>
+
+        <!-- Chat Input Row -->
+        <div class="chat-input-row">
+          <label class="visually-hidden" for="ai-input">Ask Aegis Assistant</label>
+          <input id="ai-input" type="text" maxlength="300" placeholder="Type condition or question..." />
+          <button id="ai-submit-btn" class="tactical-submit" type="button">Send</button>
+        </div>
+
         <div id="ai-response-status" class="mono response-status" role="status" aria-live="polite"></div>
         <div class="packet-terminal mono"><div class="terminal-label">Session Packet:</div><div id="packet-content">Standby...</div></div>
       </div>
