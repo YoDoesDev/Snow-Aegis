@@ -13,7 +13,6 @@ export function appendChatMessage(text, className) {
 
 export async function handleAssistantResponse(userText) {
   try {
-    // Send the user message and scenario to your backend server proxy
     const response = await fetch('/api/triage', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -23,9 +22,18 @@ export async function handleAssistantResponse(userText) {
       })
     });
 
-    if (!response.ok) throw new Error('Network response failed');
+    const rawText = await response.text();
+    let data;
+    
+    try {
+      data = JSON.parse(rawText);
+    } catch (e) {
+      throw new Error(`Server returned non-JSON: ${rawText.slice(0, 100)}`);
+    }
 
-    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.reply || 'Server error occurred');
+    }
 
     // Display the AI's response text in the chat feed
     appendChatMessage(data.reply, 'ai-msg');
