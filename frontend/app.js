@@ -1,5 +1,5 @@
 import { initApp } from './utils/events.js';
-import { addChecklistStep } from './utils/checklist.js';
+import { addChecklistStep } from './utils/checklistHandlers.js';
 
 const userState = {
   coords: "44.9778° N, 93.2650° W",
