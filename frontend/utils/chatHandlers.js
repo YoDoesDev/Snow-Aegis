@@ -13,7 +13,7 @@ export function appendChatMessage(text, className) {
 
 export async function handleAssistantResponse(userText) {
   try {
-    const response = await fetch('/api/triage', {
+    const response = await fetch('https://snow-aegis-backend/api/triage', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ 
