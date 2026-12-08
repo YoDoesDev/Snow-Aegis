@@ -15,7 +15,7 @@ export async function handleAssistantResponse(userText) {
   let rawText = '';
 
   try {
-    const response = await fetch('/api/triage', {
+    const response = await fetch('https://snow-aegis-backend.onrender.com/api/triage', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
