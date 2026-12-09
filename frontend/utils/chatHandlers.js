@@ -1,5 +1,7 @@
 import { addChecklistStep } from './checklistHandlers.js';
 
+const chatHistory = [];
+
 export function appendChatMessage(text, className) {
   const feed = document.getElementById('ai-chat-feed');
   if (!feed) return;
@@ -18,7 +20,8 @@ export async function handleAssistantResponse(userText) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         userMessage: userText,
-        scenario: document.getElementById('scenario-title')?.textContent || 'General Winter Triage'
+        scenario: document.getElementById('scenario-title')?.textContent || 'General Winter Triage',
+        history: chatHistory
       })
     });
 
@@ -31,10 +34,12 @@ export async function handleAssistantResponse(userText) {
       throw new Error(`HTTP ${response.status} non-JSON response`);
     }
 
-        if (!response.ok) {
+    if (!response.ok) {
       throw new Error(data.debug || data.reply || `HTTP ${response.status}`);
     }
 
+    chatHistory.push({ role: 'user', content: userText });
+    chatHistory.push({ role: 'assistant', content: data.reply });
 
     appendChatMessage(data.reply, 'ai-msg');
 
@@ -48,7 +53,7 @@ export async function handleAssistantResponse(userText) {
 
     // Local offline fallback
     const lower = userText.toLowerCase();
-    let reply = err.stack;
+    let reply = "Signal relay interrupted. Conserve device power and maintain core temperature.";
 
     if (lower.includes('shivering') || lower.includes('cold')) {
       reply = "Offline mode: Severe shivering detected. Adding emergency warming protocols.";
@@ -63,3 +68,4 @@ export async function handleAssistantResponse(userText) {
     }, 400);
   }
 }
+
