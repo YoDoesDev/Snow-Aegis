@@ -3,9 +3,10 @@ import { loadDashboard } from './dashLoader.js';
 import { appendChatMessage, handleAssistantResponse, isAssistantBusy } from './chatHandlers.js';
 import { renderProtocolSteps } from "./checklistHandlers.js";
 
+const input = document.getElementById('ai-input'); // update ID if yours differs
+const sendBtn = document.getElementById('ai-submit-btn'); // update ID if yours differs
+
 function triggerSend() {
-  const input = document.getElementById('ai-input'); // update ID if yours differs
-  const sendBtn = document.getElementById('ai-submit-btn'); // update ID if yours differs
   if (!input) return;
 
   if (isAssistantBusy() || sendBtn?.disabled) return;
@@ -20,7 +21,7 @@ function triggerSend() {
 input?.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.shiftKey) {
     e.preventDefault();
-    if (isAssistantBusy() || document.getElementById('send-btn')?.disabled) return;
+    if (isAssistantBusy() || document.getElementById('ai-submit-btn')?.disabled) return;
     triggerSend();
   }
 });
