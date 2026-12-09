@@ -1,8 +1,7 @@
 import { scenarioData } from '../data/scenarioData.js';
 import { loadDashboard } from './dashLoader.js';
-import { appendChatMessage, handleAssistantResponse } from './chatHandlers.js';
+import { appendChatMessage, handleAssistantResponse, isAssistantBusy } from './chatHandlers.js';
 import { renderProtocolSteps } from "./checklistHandlers.js";
-import { handleAssistantResponse, isAssistantBusy } from './chatHandlers.js';
 
 function triggerSend() {
   const input = document.getElementById('ai-input'); // update ID if yours differs
