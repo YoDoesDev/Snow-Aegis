@@ -1,25 +1,44 @@
 import { addChecklistStep } from './checklistHandlers.js';
 
 const chatHistory = [];
+let isRequestInFlight = false;
 
 export function appendChatMessage(text, className) {
   const feed = document.getElementById('ai-chat-feed');
   if (!feed) return;
 
+  const cleanText = String(text ?? '').trim();
+  if (!cleanText || cleanText === '.') return;
+
   const div = document.createElement('div');
   div.className = `chat-msg ${className}`;
-  div.textContent = text;
+  div.textContent = cleanText;
   feed.appendChild(div);
   feed.scrollTop = feed.scrollHeight;
 }
 
+function getSendButton() {
+  return (
+    document.getElementById('send-btn') ||
+    document.getElementById('ai-send-btn') ||
+    document.querySelector('#ai-chat-form button[type="submit"], button.send-btn')
+  );
+}
+
 export async function handleAssistantResponse(userText) {
+  const trimmed = String(userText ?? '').trim();
+  if (!trimmed || trimmed === '.' || isRequestInFlight) return;
+
+  isRequestInFlight = true;
+  const sendBtn = getSendButton();
+  if (sendBtn) sendBtn.disabled = true;
+
   try {
     const response = await fetch('https://snow-aegis-backend.onrender.com/api/triage', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        userMessage: userText,
+        userMessage: trimmed,
         scenario: document.getElementById('scenario-title')?.textContent || 'General Winter Triage',
         history: chatHistory
       })
@@ -38,7 +57,7 @@ export async function handleAssistantResponse(userText) {
       throw new Error(data.debug || data.reply || `HTTP ${response.status}`);
     }
 
-    chatHistory.push({ role: 'user', content: userText });
+    chatHistory.push({ role: 'user', content: trimmed });
     chatHistory.push({ role: 'assistant', content: data.reply });
 
     appendChatMessage(data.reply, 'ai-msg');
@@ -50,22 +69,9 @@ export async function handleAssistantResponse(userText) {
     }
   } catch (err) {
     console.error('Frontend AI Error:', err);
-
-    // Local offline fallback
-    const lower = userText.toLowerCase();
-    let reply = "Signal relay interrupted. Conserve device power and maintain core temperature.";
-
-    if (lower.includes('shivering') || lower.includes('cold')) {
-      reply = "Offline mode: Severe shivering detected. Adding emergency warming protocols.";
-      addChecklistStep("Isolate from frozen ground using extra layers or mats", true);
-    } else if (lower.includes('battery') || lower.includes('phone')) {
-      reply = "Offline mode: Power preservation protocol triggered.";
-      addChecklistStep("Enable battery saver mode and close background apps", false);
-    }
-
-    setTimeout(() => {
-      appendChatMessage(reply, 'ai-msg');
-    }, 400);
+    appendChatMessage('Signal relay interrupted. Conserve device power and maintain core temperature.', 'ai-msg');
+  } finally {
+    isRequestInFlight = false;
+    if (sendBtn) sendBtn.disabled = false;
   }
 }
-
