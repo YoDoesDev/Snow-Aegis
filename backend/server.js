@@ -14,15 +14,16 @@ app.use(express.static(path.join(__dirname, '../frontend')));
 
 app.post('/api/triage', async (req, res) => {
   try {
-    const { userMessage, scenario } = req.body;
+    const { userMessage, scenario, history = [] } = req.body;
 
     if (!process.env.OPENROUTER_API_KEY) {
       return res.status(500).json({
         reply: 'Signal relay interrupted. Conserve device power and maintain core temperature.',
-        debug: 'Missing OPENROUTER_API_KEY on server',
         steps: []
       });
     }
+
+    const recentHistory = Array.isArray(history) ? history.slice(-6) : [];
 
     const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
@@ -40,9 +41,10 @@ app.post('/api/triage', async (req, res) => {
             role: 'system',
             content: `You are Snow Aegis, a winter emergency triage assistant. Current scenario: ${scenario}.
 Respond strictly in valid JSON with two keys:
-1. "reply": A short, calm, direct response to the user.
-2. "steps": An array of objects (if new checklist actions are needed), each with "text" (string) and "urgent" (boolean). Return [] if no new steps are needed.`
+1. "reply": A short, calm, direct response giving concrete, immediate guidance. Never give vague filler like "I'll guide you"—state the actual actions directly.
+2. "steps": An array of 1 to 3 concise, actionable checklist items whenever the user describes an injury, cold exposure, or hazard, each with "text" (string) and "urgent" (boolean). Return [] only for casual greetings.`
           },
+          ...recentHistory,
           { role: 'user', content: userMessage }
         ]
       })
@@ -54,7 +56,6 @@ Respond strictly in valid JSON with two keys:
       console.error('OpenRouter API Error:', response.status, rawText);
       return res.status(500).json({
         reply: 'Signal relay interrupted. Conserve device power and maintain core temperature.',
-        debug: `OpenRouter ${response.status}: ${rawText.slice(0, 250)}`,
         steps: []
       });
     }
@@ -65,12 +66,10 @@ Respond strictly in valid JSON with two keys:
     if (!content) {
       return res.status(500).json({
         reply: 'Signal relay interrupted. Conserve device power and maintain core temperature.',
-        debug: `Empty OpenRouter content: ${rawText.slice(0, 250)}`,
         steps: []
       });
     }
 
-    // Strip markdown code fences if a free model wraps JSON in ```json ... ```
     const cleaned = content.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
     const parsed = JSON.parse(cleaned);
 
@@ -82,12 +81,10 @@ Respond strictly in valid JSON with two keys:
     console.error('AI Proxy Error:', error);
     res.status(500).json({
       reply: 'Signal relay interrupted. Conserve device power and maintain core temperature.',
-      debug: `Server catch: ${error.message}`,
       steps: []
     });
   }
 });
 
-// Optional catch-all for client routes if needed, placed AFTER /api routes
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, '0.0.0.0', () => console.log(`Aegis server live on port ${PORT}`));
