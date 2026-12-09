@@ -16,7 +16,7 @@ app.post('/api/triage', async (req, res) => {
   try {
     const { userMessage, scenario } = req.body;
 
-    if (!process.env.OPENROUTER_KEY) {
+    if (!process.env.OPENROUTER_API_KEY) {
       return res.status(500).json({
         reply: 'Signal relay interrupted. Conserve device power and maintain core temperature.',
         debug: 'Missing OPENROUTER_API_KEY on server',

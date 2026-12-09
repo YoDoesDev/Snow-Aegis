@@ -31,9 +31,10 @@ export async function handleAssistantResponse(userText) {
       throw new Error(`HTTP ${response.status} non-JSON response`);
     }
 
-    if (!response.ok) {
-      throw new Error(data.reply || `HTTP ${response.status}`);
+        if (!response.ok) {
+      throw new Error(data.debug || data.reply || `HTTP ${response.status}`);
     }
+
 
     appendChatMessage(data.reply, 'ai-msg');
 
@@ -47,7 +48,7 @@ export async function handleAssistantResponse(userText) {
 
     // Local offline fallback
     const lower = userText.toLowerCase();
-    let reply = "Signal relay interrupted. Conserve device power and maintain core temperature.";
+    let reply = err.stack;
 
     if (lower.includes('shivering') || lower.includes('cold')) {
       reply = "Offline mode: Severe shivering detected. Adding emergency warming protocols.";
