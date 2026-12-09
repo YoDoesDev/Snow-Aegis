@@ -2,6 +2,29 @@ import { scenarioData } from '../data/scenarioData.js';
 import { loadDashboard } from './dashLoader.js';
 import { appendChatMessage, handleAssistantResponse } from './chatHandlers.js';
 import { renderProtocolSteps } from "./checklistHandlers.js";
+import { handleAssistantResponse, isAssistantBusy } from './chatHandlers.js';
+
+function triggerSend() {
+  const input = document.getElementById('ai-input'); // update ID if yours differs
+  const sendBtn = document.getElementById('ai-submit-btn'); // update ID if yours differs
+  if (!input) return;
+
+  if (isAssistantBusy() || sendBtn?.disabled) return;
+
+  const text = input.value.trim();
+  if (!text || text === '.') return;
+
+  input.value = '';
+  handleAssistantResponse(text);
+}
+
+input?.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    if (isAssistantBusy() || document.getElementById('send-btn')?.disabled) return;
+    triggerSend();
+  }
+});
 
 export function initApp(userState) {
   // 1. Live GPS Detection

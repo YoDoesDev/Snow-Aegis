@@ -17,6 +17,10 @@ export function appendChatMessage(text, className) {
   feed.scrollTop = feed.scrollHeight;
 }
 
+export function isAssistantBusy() {
+  return isRequestInFlight;
+}
+
 function getSendButton() {
   return (
     document.getElementById('ai-submit-btn')
