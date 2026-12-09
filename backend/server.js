@@ -12,6 +12,27 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '../frontend')));
 
+function parseTriageJson(rawContent) {
+  let text = rawContent.trim();
+  text = text.replace(/^```(?:json)?\s*/i, '').replace(/```[\s\S]*$/, '').trim();
+
+  const firstBrace = text.indexOf('{');
+  const lastBrace = text.lastIndexOf('}');
+  if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+    text = text.slice(firstBrace, lastBrace + 1);
+  }
+
+  const parsed = JSON.parse(text);
+  const cleanReply = typeof parsed.reply === 'string'
+    ? parsed.reply.replace(/\}\s*$/, '').trim()
+    : 'Message received.';
+
+  return {
+    reply: cleanReply,
+    steps: Array.isArray(parsed.steps) ? parsed.steps : []
+  };
+}
+
 app.post('/api/triage', async (req, res) => {
   try {
     const { userMessage, scenario, history = [] } = req.body;
@@ -60,7 +81,7 @@ Respond strictly in valid JSON with two keys:
       });
     }
 
-    const data = JSON.parse(rawText);
+    const data = parseTriageJson(rawText);
     const content = data.choices?.[0]?.message?.content;
 
     if (!content) {
