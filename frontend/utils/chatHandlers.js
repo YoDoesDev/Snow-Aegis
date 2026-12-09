@@ -12,8 +12,6 @@ export function appendChatMessage(text, className) {
 }
 
 export async function handleAssistantResponse(userText) {
-  let rawText = '';
-
   try {
     const response = await fetch('https://snow-aegis-backend.onrender.com/api/triage', {
       method: 'POST',
@@ -24,17 +22,17 @@ export async function handleAssistantResponse(userText) {
       })
     });
 
-    rawText = await response.text();
+    const rawText = await response.text();
     let data;
 
     try {
       data = JSON.parse(rawText);
     } catch {
-      throw new Error(`HTTP ${response.status} non-JSON: ${rawText.slice(0, 250)}`);
+      throw new Error(`HTTP ${response.status} non-JSON response`);
     }
 
     if (!response.ok) {
-      throw new Error(data.debug || data.reply || `HTTP ${response.status}`);
+      throw new Error(data.reply || `HTTP ${response.status}`);
     }
 
     appendChatMessage(data.reply, 'ai-msg');
@@ -46,9 +44,6 @@ export async function handleAssistantResponse(userText) {
     }
   } catch (err) {
     console.error('Frontend AI Error:', err);
-
-    // Temporary debug bubble showing exact server output/error
-    appendChatMessage(`[Debug] ${err.message}`, 'ai-msg');
 
     // Local offline fallback
     const lower = userText.toLowerCase();
