@@ -20,7 +20,7 @@ export function appendChatMessage(text, className) {
 function getSendButton() {
   return (
     document.getElementById('send-btn') ||
-    document.getElementById('ai-send-btn') ||
+    document.getElementById('ai-submit-btn') ||
     document.querySelector('#ai-chat-form button[type="submit"], button.send-btn')
   );
 }
