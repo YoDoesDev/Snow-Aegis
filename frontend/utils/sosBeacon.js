@@ -28,21 +28,32 @@ function playTone(durationMs) {
     audioCtx.resume();
   }
 
+  const now = audioCtx.currentTime;
+  const endTime = now + durationMs / 1000;
+
+  // Main high-clarity tone (2500 Hz projects better on small speakers than 3000 Hz)
   const osc = audioCtx.createOscillator();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(2500, now);
+
+  // Bandpass filter tames harsh speaker buzz while keeping it piercing
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(2500, now);
+  filter.Q.setValueAtTime(2.2, now);
+
   const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.exponentialRampToValueAtTime(0.6, now + 0.012);
+  gain.gain.setValueAtTime(0.6, Math.max(now + 0.015, endTime - 0.02));
+  gain.gain.exponentialRampToValueAtTime(0.001, endTime);
 
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(3000, audioCtx.currentTime);
-
-  gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.4, audioCtx.currentTime + 0.02);
-  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durationMs / 1000);
-
-  osc.connect(gain);
+  osc.connect(filter);
+  filter.connect(gain);
   gain.connect(audioCtx.destination);
 
-  osc.start();
-  osc.stop(audioCtx.currentTime + durationMs / 1000);
+  osc.start(now);
+  osc.stop(endTime + 0.01);
 }
 
 function runMorseStep(index = 0) {
