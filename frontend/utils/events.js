@@ -21,7 +21,7 @@ function triggerSend() {
 input?.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.shiftKey) {
     e.preventDefault();
-    if (isAssistantBusy() || sendBtn?.disabled) return;
+    if (isAssistantBusy() || sendBtn?.disabled || input.disabled) return;
 
     const text = input.value.trim();
     if (!text || text === '.') return;
@@ -30,7 +30,6 @@ input?.addEventListener('keydown', (e) => {
     handleAssistantResponse(text);
   }
 });
-
 
 export function initApp(userState) {
   // 1. Live GPS Detection
