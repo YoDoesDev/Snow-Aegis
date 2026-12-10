@@ -21,10 +21,16 @@ function triggerSend() {
 input?.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.shiftKey) {
     e.preventDefault();
-    if (isAssistantBusy() || document.getElementById('ai-submit-btn')?.disabled) return;
-    triggerSend();
+    if (isAssistantBusy() || sendBtn?.disabled || input.disabled) return;
+
+    const text = input.value.trim();
+    if (!text || text === '.') return;
+
+    input.value = '';
+    handleAssistantResponse(text);
   }
 });
+
 
 export function initApp(userState) {
   // 1. Live GPS Detection

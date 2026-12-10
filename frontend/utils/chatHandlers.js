@@ -3,6 +3,10 @@ import { addChecklistStep } from './checklistHandlers.js';
 const chatHistory = [];
 let isRequestInFlight = false;
 
+export function isAssistantBusy() {
+  return isRequestInFlight;
+}
+
 export function appendChatMessage(text, className) {
   const feed = document.getElementById('ai-chat-feed');
   if (!feed) return;
@@ -17,14 +21,16 @@ export function appendChatMessage(text, className) {
   feed.scrollTop = feed.scrollHeight;
 }
 
-export function isAssistantBusy() {
-  return isRequestInFlight;
-}
-
-function getSendButton() {
-  return (
-    document.getElementById('ai-submit-btn')
-  );
+function setAssistantControlsDisabled(disabled) {
+  const input = document.getElementById('ai-input');
+  const submitBtn = document.getElementById('ai-submit-btn');
+  if (submitBtn) submitBtn.disabled = disabled;
+  if (input) {
+    input.disabled = disabled;
+    if (!disabled) {
+      input.focus();
+    }
+  }
 }
 
 export async function handleAssistantResponse(userText) {
@@ -32,8 +38,7 @@ export async function handleAssistantResponse(userText) {
   if (!trimmed || trimmed === '.' || isRequestInFlight) return;
 
   isRequestInFlight = true;
-  const sendBtn = getSendButton();
-  if (sendBtn) sendBtn.disabled = true;
+  setAssistantControlsDisabled(true);
 
   try {
     const response = await fetch('https://snow-aegis-backend.onrender.com/api/triage', {
@@ -74,6 +79,6 @@ export async function handleAssistantResponse(userText) {
     appendChatMessage('Signal relay interrupted. Conserve device power and maintain core temperature.', 'ai-msg');
   } finally {
     isRequestInFlight = false;
-    if (sendBtn) sendBtn.disabled = false;
+    setAssistantControlsDisabled(false);
   }
 }
