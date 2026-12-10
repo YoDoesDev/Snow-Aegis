@@ -21,6 +21,28 @@ export function appendChatMessage(text, className) {
   feed.scrollTop = feed.scrollHeight;
 }
 
+function showLoadingIndicator() {
+  const feed = document.getElementById('ai-chat-feed');
+  if (!feed || document.getElementById('ai-loading-bubble')) return;
+
+  const div = document.createElement('div');
+  div.id = 'ai-loading-bubble';
+  div.className = 'chat-msg ai-msg loading-msg';
+  div.innerHTML = `
+    <span>Processing telemetry</span>
+    <span class="typing-dots" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </span>
+  `;
+  feed.appendChild(div);
+  feed.scrollTop = feed.scrollHeight;
+}
+
+function hideLoadingIndicator() {
+  const loader = document.getElementById('ai-loading-bubble');
+  if (loader) loader.remove();
+}
+
 function setAssistantControlsDisabled(disabled) {
   const input = document.getElementById('ai-input');
   const submitBtn = document.getElementById('ai-submit-btn');
@@ -39,6 +61,7 @@ export async function handleAssistantResponse(userText) {
 
   isRequestInFlight = true;
   setAssistantControlsDisabled(true);
+  showLoadingIndicator();
 
   try {
     const response = await fetch('https://snow-aegis-backend.onrender.com/api/triage', {
@@ -64,6 +87,8 @@ export async function handleAssistantResponse(userText) {
       throw new Error(data.debug || data.reply || `HTTP ${response.status}`);
     }
 
+    hideLoadingIndicator();
+
     chatHistory.push({ role: 'user', content: trimmed });
     chatHistory.push({ role: 'assistant', content: data.reply });
 
@@ -76,8 +101,10 @@ export async function handleAssistantResponse(userText) {
     }
   } catch (err) {
     console.error('Frontend AI Error:', err);
+    hideLoadingIndicator();
     appendChatMessage('Signal relay interrupted. Conserve device power and maintain core temperature.', 'ai-msg');
   } finally {
+    hideLoadingIndicator();
     isRequestInFlight = false;
     setAssistantControlsDisabled(false);
   }
