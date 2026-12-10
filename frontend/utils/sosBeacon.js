@@ -31,25 +31,18 @@ function playTone(durationMs) {
   const now = audioCtx.currentTime;
   const endTime = now + durationMs / 1000;
 
-  // Main high-clarity tone (2500 Hz projects better on small speakers than 3000 Hz)
   const osc = audioCtx.createOscillator();
-  osc.type = 'sawtooth';
-  osc.frequency.setValueAtTime(2500, now);
-
-  // Bandpass filter tames harsh speaker buzz while keeping it piercing
-  const filter = audioCtx.createBiquadFilter();
-  filter.type = 'bandpass';
-  filter.frequency.setValueAtTime(2500, now);
-  filter.Q.setValueAtTime(2.2, now);
-
   const gain = audioCtx.createGain();
-  gain.gain.setValueAtTime(0.001, now);
-  gain.gain.exponentialRampToValueAtTime(0.6, now + 0.012);
-  gain.gain.setValueAtTime(0.6, Math.max(now + 0.015, endTime - 0.02));
-  gain.gain.exponentialRampToValueAtTime(0.001, endTime);
 
-  osc.connect(filter);
-  filter.connect(gain);
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(720, now);
+
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(0.7, now + 0.015);
+  gain.gain.setValueAtTime(0.7, Math.max(now + 0.02, endTime - 0.02));
+  gain.gain.exponentialRampToValueAtTime(0.0001, endTime);
+
+  osc.connect(gain);
   gain.connect(audioCtx.destination);
 
   osc.start(now);
