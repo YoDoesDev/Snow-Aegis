@@ -1,6 +1,8 @@
 let audioCtx = null;
 let sosActive = false;
 let sosTimer = null;
+let rayTimer = null;
+let rayFadeTimer = null;
 let relayTimers = [];
 
 // Morse SOS timing in ms: S (3 dots), O (3 dashes), S (3 dots)
@@ -58,6 +60,32 @@ function runMorseStep(index = 0) {
 
   const nextIndex = (index + 1) % MORSE_SEQUENCE.length;
   sosTimer = setTimeout(() => runMorseStep(nextIndex), duration);
+}
+
+function scheduleRandomRay() {
+  if (!sosActive) return;
+
+  const overlay = document.getElementById('sos-ui-overlay');
+  if (overlay) {
+    const x = Math.floor(Math.random() * 84) + 8;
+    const y = Math.floor(Math.random() * 76) + 12;
+    const angle = Math.floor(Math.random() * 360);
+    const strength = (Math.random() * 0.16 + 0.08).toFixed(2);
+
+    overlay.style.setProperty('--flash-x', `${x}%`);
+    overlay.style.setProperty('--flash-y', `${y}%`);
+    overlay.style.setProperty('--flash-angle', `${angle}deg`);
+    overlay.style.setProperty('--flash-strength', strength);
+
+    clearTimeout(rayFadeTimer);
+    rayFadeTimer = setTimeout(() => {
+      if (sosActive && overlay) {
+        overlay.style.setProperty('--flash-strength', '0.03');
+      }
+    }, Math.floor(Math.random() * 200) + 120);
+  }
+
+  rayTimer = setTimeout(scheduleRandomRay, Math.floor(Math.random() * 1050) + 350);
 }
 
 function clearRelayTimers() {
@@ -133,14 +161,22 @@ export function initSosBeacon() {
     sosBtn.setAttribute('aria-pressed', String(sosActive));
     sosBtn.textContent = sosActive ? 'SOS: ACTIVE' : 'SOS: OFF';
 
+    document.body.classList.toggle('sos-mode', sosActive);
     updateSessionPacket(sosActive);
     renderRelaySequence(sosActive);
 
     if (sosActive) {
       runMorseStep(0);
+      scheduleRandomRay();
     } else {
       clearTimeout(sosTimer);
+      clearTimeout(rayTimer);
+      clearTimeout(rayFadeTimer);
       document.body.classList.remove('sos-strobe');
+      const overlay = document.getElementById('sos-ui-overlay');
+      if (overlay) {
+        overlay.style.setProperty('--flash-strength', '0');
+      }
     }
   });
 }

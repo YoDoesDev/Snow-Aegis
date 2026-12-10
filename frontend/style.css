@@ -45,8 +45,13 @@ html, body {
   overflow-x: hidden;
 }
 
-/* Base theme gradients live on html so body::before can fade smoothly over them */
-html {
+body {
+  color: var(--text-main);
+  font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
   background-color: #0f172a;
   background-image:
     radial-gradient(at 15% 10%, #1e3a8a 0px, transparent 55%),
@@ -56,7 +61,7 @@ html {
   background-attachment: fixed;
 }
 
-html:has(body.dark-mode) {
+body.dark-mode {
   background-color: #030712;
   background-image:
     radial-gradient(at 15% 10%, #082f49 0px, transparent 55%),
@@ -65,67 +70,36 @@ html:has(body.dark-mode) {
     linear-gradient(160deg, #050b14 0%, #020408 100%);
 }
 
-body {
-  position: relative;
-  color: var(--text-main);
-  font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  -webkit-font-smoothing: antialiased;
-  background: transparent;
-}
-
-/* Red-black emergency backdrop layer (fades in smoothly on SOS) */
-body::before {
-  content: '';
+/* Full-UI darken + light random red glare flashes when SOS is active */
+.sos-ui-overlay {
   position: fixed;
   inset: 0;
-  z-index: -2;
+  z-index: 9998;
   pointer-events: none;
   opacity: 0;
-  background:
-    radial-gradient(circle at 50% 20%, rgba(153, 27, 27, 0.65) 0%, rgba(69, 10, 10, 0.9) 45%, #050203 100%);
-  transition: opacity 0.9s ease;
+  background-color: rgba(12, 2, 4, 0.56);
+  background-image:
+    radial-gradient(
+      circle at var(--flash-x, 50%) var(--flash-y, 35%),
+      rgba(239, 68, 68, var(--flash-strength, 0.16)) 0%,
+      rgba(185, 28, 28, calc(var(--flash-strength, 0.16) * 0.45)) 34%,
+      transparent 66%
+    ),
+    linear-gradient(
+      var(--flash-angle, 120deg),
+      transparent 36%,
+      rgba(248, 113, 113, calc(var(--flash-strength, 0.16) * 0.5)) 50%,
+      transparent 64%
+    );
+  transition: opacity 0.45s ease;
 }
 
-body.sos-mode::before {
+body.sos-mode .sos-ui-overlay {
   opacity: 1;
 }
 
-/* Random glaring red rays layer */
-body::after {
-  content: '';
-  position: fixed;
-  inset: -20%;
-  z-index: -1;
-  pointer-events: none;
-  opacity: var(--ray-opacity, 0);
-  background:
-    conic-gradient(
-      from var(--ray-angle, 15deg) at var(--ray-x, 50%) var(--ray-y, 30%),
-      transparent 0deg,
-      rgba(239, 68, 68, 0.32) 12deg,
-      transparent 28deg,
-      transparent 110deg,
-      rgba(220, 38, 38, 0.25) 125deg,
-      transparent 145deg,
-      transparent 230deg,
-      rgba(248, 113, 113, 0.28) 242deg,
-      transparent 265deg
-    ),
-    radial-gradient(
-      circle at var(--ray-x, 50%) var(--ray-y, 30%),
-      rgba(239, 68, 68, 0.38) 0%,
-      transparent 55%
-    );
-  filter: blur(14px);
-  transition: opacity 0.22s ease-out;
-}
-
-/* Screen-edge strobe synced with Morse beep */
-body.sos-strobe::after {
-  box-shadow: inset 0 0 60px rgba(239, 68, 68, 0.55);
+body.sos-strobe .sos-ui-overlay {
+  box-shadow: inset 0 0 52px rgba(239, 68, 68, 0.28);
 }
 
 .mono {
