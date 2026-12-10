@@ -38,8 +38,8 @@ function playTone(durationMs) {
   osc.frequency.setValueAtTime(720, now);
 
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.linearRampToValueAtTime(1.0, now + 0.015);
-  gain.gain.setValueAtTime(1.0, Math.max(now + 0.02, endTime - 0.02));
+  gain.gain.linearRampToValueAtTime(1.2, now + 0.015);
+  gain.gain.setValueAtTime(1.2, Math.max(now + 0.02, endTime - 0.02));
   gain.gain.exponentialRampToValueAtTime(0.0001, endTime);
 
   osc.connect(gain);
