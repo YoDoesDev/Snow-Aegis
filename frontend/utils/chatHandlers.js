@@ -59,6 +59,8 @@ export async function handleAssistantResponse(userText) {
   const trimmed = String(userText ?? '').trim();
   if (!trimmed || trimmed === '.' || isRequestInFlight) return;
 
+  appendChatMessage(trimmed, 'user-msg');
+
   isRequestInFlight = true;
   setAssistantControlsDisabled(true);
   showLoadingIndicator();
