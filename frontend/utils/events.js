@@ -2,7 +2,7 @@ import { scenarioData } from '../data/scenarioData.js';
 import { loadDashboard } from './dashLoader.js';
 import { appendChatMessage, handleAssistantResponse, isAssistantBusy } from './chatHandlers.js';
 import { renderProtocolSteps } from "./checklistHandlers.js";
-import { initSosBeacon } from './utils/sosBeacon.js';
+import { initSosBeacon } from './sosBeacon.js';
 
 const input = document.getElementById('ai-input'); // update ID if yours differs
 const sendBtn = document.getElementById('ai-submit-btn'); // update ID if yours differs
