@@ -21,9 +21,16 @@ export function appendChatMessage(text, className) {
   feed.scrollTop = feed.scrollHeight;
 }
 
-function setSendButtonDisabled(disabled) {
+function setAssistantControlsDisabled(disabled) {
+  const input = document.getElementById('ai-input');
   const submitBtn = document.getElementById('ai-submit-btn');
   if (submitBtn) submitBtn.disabled = disabled;
+  if (input) {
+    input.disabled = disabled;
+    if (!disabled) {
+      input.focus();
+    }
+  }
 }
 
 export async function handleAssistantResponse(userText) {
@@ -31,7 +38,7 @@ export async function handleAssistantResponse(userText) {
   if (!trimmed || trimmed === '.' || isRequestInFlight) return;
 
   isRequestInFlight = true;
-  setSendButtonDisabled(true);
+  setAssistantControlsDisabled(true);
 
   try {
     const response = await fetch('https://snow-aegis-backend.onrender.com/api/triage', {
@@ -72,6 +79,6 @@ export async function handleAssistantResponse(userText) {
     appendChatMessage('Signal relay interrupted. Conserve device power and maintain core temperature.', 'ai-msg');
   } finally {
     isRequestInFlight = false;
-    setSendButtonDisabled(false);
+    setAssistantControlsDisabled(false);
   }
 }
