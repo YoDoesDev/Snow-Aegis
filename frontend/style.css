@@ -894,3 +894,25 @@ textarea:focus {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.voice-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  padding: 0 0.75rem;
+  font-size: 0.95rem;
+}
+
+.voice-btn.listening {
+  background: rgba(239, 68, 68, 0.28);
+  border-color: #f87171;
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.65);
+  animation: micPulse 1s infinite alternate;
+}
+
+@keyframes micPulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
